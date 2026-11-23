@@ -19,7 +19,7 @@ AgentBar is a native Swift/AppKit utility for macOS 13 and later. It shows local
 | Background Control Strip status | `Sources/AgentBar/ControlStripItem.swift` |
 | Codex quota and menu quota section | `Sources/AgentBar/CodexQuota.swift`, `Sources/AgentBar/CodexQuotaView.swift` |
 | Optional cross-app Touch Bar widget | `Sources/AgentBar/BetterTouchToolBridge.swift` |
-| App bundle and tests | `Resources/`, `scripts/build-app.sh`, `Tests/AgentBarTests/` |
+| App bundle and tests | `Resources/`, `scripts/build.sh`, `Tests/AgentBarTests/` |
 
 ## Behavior to preserve
 
@@ -31,11 +31,12 @@ AgentBar is a native Swift/AppKit utility for macOS 13 and later. It shows local
 - Isolate the undocumented Control Strip API behind runtime checks. Register only AgentBar's own item and remove it when AgentBar quits. For changes to this integration, verify status updates with a different app in front and removal on quit.
 - Read Codex quota through the local App Server when the menu opens with stale data or the user refreshes. Compare windows by duration and distinguish missing data from exhausted quota. Keep quota requests separate from the hook path. Deliver UI updates while the menu is tracking so quota appears during the same open session.
 
-## Build and verify
+## Unit test, build and publish
 
 ```sh
 swift test
-./scripts/build-app.sh
+./scripts/build.sh
+./scripts/publish.sh
 ```
 
 The build script creates `dist/AgentBar.app`. Use a temporary `AGENTBAR_STATE_DIR` for activity fixtures and a temporary `CODEX_HOME` for hook tests. Test lifecycle, selection, and persistence changes through the existing Swift tests. For UI or packaging changes, build and launch the app bundle. Check the menu and verify Control Strip layout and tap behavior on physical hardware when available. Report any hardware or BetterTouchTool checks that remain unverified.
