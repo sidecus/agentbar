@@ -2,6 +2,7 @@ import AppKit
 
 final class AgentBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let controlStripPreference = "showControlStrip"
+    private static let menuWidth: CGFloat = 212
 
     private let store: ActivityStore
     private let showMenuOnLaunch: Bool
@@ -14,7 +15,7 @@ final class AgentBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var state = ActivityState()
     private var presentation = ActivityState().presentation()
 
-    private let quotaView = CodexQuotaView(frame: NSRect(x: 0, y: 0, width: 268, height: 142))
+    private let quotaView = CodexQuotaView(frame: NSRect(x: 0, y: 0, width: AgentBarApp.menuWidth, height: 142))
     private lazy var quotaItem: NSMenuItem = {
         let item = NSMenuItem(title: "Codex quota", action: nil, keyEquivalent: "")
         item.view = quotaView
@@ -110,10 +111,7 @@ final class AgentBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refresh()
         let now = presentation.date
         menu.removeAllItems()
-        let heading = NSMenuItem(title: presentation.heading, action: nil, keyEquivalent: "")
-        heading.image = statusImage(for: presentation)
-        menu.addItem(heading)
-        menu.addItem(NSMenuItem(title: presentation.detail, action: nil, keyEquivalent: ""))
+        menu.addItem(summaryItem())
 
         menu.addItem(.separator())
         menu.addItem(quotaItem)
@@ -151,6 +149,44 @@ final class AgentBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Quit \(AgentBarBrand.name)", #selector(NSApplication.terminate(_:)),
                           symbol: "power", key: "q", target: NSApp))
+    }
+
+    private func summaryItem() -> NSMenuItem {
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: Self.menuWidth, height: 43))
+        let icon = NSImageView()
+        icon.image = statusImage(for: presentation)
+        icon.contentTintColor = .secondaryLabelColor
+        icon.translatesAutoresizingMaskIntoConstraints = false
+
+        let heading = NSTextField(labelWithString: presentation.heading)
+        heading.font = .systemFont(ofSize: 13, weight: .semibold)
+        let detail = NSTextField(labelWithString: presentation.detail)
+        detail.font = .systemFont(ofSize: 11)
+        detail.textColor = .secondaryLabelColor
+        for label in [heading, detail] {
+            label.lineBreakMode = .byTruncatingTail
+            label.toolTip = label.stringValue
+            label.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(label)
+        }
+        view.addSubview(icon)
+        NSLayoutConstraint.activate([
+            icon.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            icon.centerYAnchor.constraint(equalTo: heading.centerYAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 15),
+            icon.heightAnchor.constraint(equalTo: icon.widthAnchor),
+            heading.topAnchor.constraint(equalTo: view.topAnchor, constant: 4),
+            heading.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 7),
+            heading.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            detail.topAnchor.constraint(equalTo: heading.bottomAnchor, constant: 3),
+            detail.leadingAnchor.constraint(equalTo: heading.leadingAnchor),
+            detail.trailingAnchor.constraint(equalTo: heading.trailingAnchor)
+        ])
+
+        // AppKit measures the item title even when a custom view draws its content.
+        let item = NSMenuItem(title: "Task status", action: nil, keyEquivalent: "")
+        item.view = view
+        return item
     }
 
     private func item(_ title: String, _ action: Selector, symbol: String? = nil,

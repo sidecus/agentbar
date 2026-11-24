@@ -30,13 +30,18 @@ AgentBar is a native Swift/AppKit utility for macOS 13 and later. It shows local
 - Store only the information the UI needs. Keep raw prompts, shell commands, tool output, and transcripts out of the snapshot and logs. Keep the optional BetterTouchTool bridge independent of the menu bar.
 - Isolate the undocumented Control Strip API behind runtime checks. Register only AgentBar's own item and remove it when AgentBar quits. For changes to this integration, verify status updates with a different app in front and removal on quit.
 - Read Codex quota through the local App Server when the menu opens with stale data or the user refreshes. Compare windows by duration and distinguish missing data from exhausted quota. Keep quota requests separate from the hook path. Deliver UI updates while the menu is tracking so quota appears during the same open session.
+- Keep the dropdown width stable between idle and long task summaries. Give the custom summary item a short, constant menu title because AppKit measures it even when the view draws the visible text.
 
 ## Unit test, build and publish
 
 ```sh
 swift test
 ./scripts/build.sh
-./scripts/publish.sh
 ```
 
 The build script creates `dist/AgentBar.app`. Use a temporary `AGENTBAR_STATE_DIR` for activity fixtures and a temporary `CODEX_HOME` for hook tests. Test lifecycle, selection, and persistence changes through the existing Swift tests. For UI or packaging changes, build and launch the app bundle. Check the menu and verify Control Strip layout and tap behavior on physical hardware when available. Report any hardware or BetterTouchTool checks that remain unverified.
+
+Once testing is done, you can publish the app with this script. Always confirm with user first before publishing:
+```sh
+./scripts/publish.sh
+```

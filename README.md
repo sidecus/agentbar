@@ -7,7 +7,7 @@ AgentBar is a native macOS menu bar utility for local Codex chats. It uses Codex
 Requires macOS 13 or later, Xcode or its command-line tools with Swift 5.9 or later, and a Codex version that supports the configured hooks.
 
 ```sh
-./scripts/build-app.sh
+./scripts/build.sh
 open dist/AgentBar.app
 ```
 

@@ -13,7 +13,7 @@ final class CodexQuotaView: NSView {
         autoresizingMask = [.width]
 
         let title = NSTextField(labelWithString: "Connected agents: \(CodexHarness.name)")
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        title.font = .systemFont(ofSize: 12, weight: .semibold)
         refreshButton.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: nil)
         refreshButton.imagePosition = .imageOnly
         refreshButton.isBordered = false
@@ -25,6 +25,7 @@ final class CodexQuotaView: NSView {
         refreshButton.action = #selector(refresh)
         let heading = NSStackView(views: [title, NSView(), refreshButton])
         heading.alignment = .centerY
+        heading.spacing = 4
 
         notice.font = .systemFont(ofSize: 11)
         notice.textColor = .secondaryLabelColor
@@ -39,8 +40,8 @@ final class CodexQuotaView: NSView {
             row.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
         }
         NSLayoutConstraint.activate([
-            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 15),
-            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             content.topAnchor.constraint(equalTo: topAnchor, constant: 3)
         ])
     }
@@ -92,9 +93,7 @@ private final class QuotaRow: NSStackView {
     private let meter = NSProgressIndicator()
     private let formatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        formatter.doesRelativeDateFormatting = true
+        formatter.setLocalizedDateFormatFromTemplate("MMMdjm")
         return formatter
     }()
 
@@ -116,6 +115,7 @@ private final class QuotaRow: NSStackView {
         meter.isHidden = true
         reset.font = .systemFont(ofSize: 11)
         reset.textColor = .secondaryLabelColor
+        reset.lineBreakMode = .byTruncatingTail
         reset.isHidden = true
 
         for row in [labels, meter] {
@@ -123,6 +123,7 @@ private final class QuotaRow: NSStackView {
             row.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
         }
         addArrangedSubview(reset)
+        reset.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor).isActive = true
     }
 
     required init(coder: NSCoder) {
