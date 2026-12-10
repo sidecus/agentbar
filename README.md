@@ -4,6 +4,14 @@ AgentBar shows local Codex activity in the macOS menu bar (and TouchBar on older
 
 Support for Claude Code and Grok Build is pending.
 
+## Screenshots
+
+Example activity and quota data.
+
+| Status menu | Touch Bar Control Strip button |
+| --- | --- |
+| ![AgentBar status menu showing the orbit-demo project running tests and two Codex quota meters](docs/screenshots/status-menu.png) | ![AgentBar Control Strip button showing a lightning bolt and Busy](docs/screenshots/control-strip-button.png) |
+
 ## Install from source
 
 You’ll need macOS 13 or later, Xcode or its command-line tools with Swift 5.9 or later, and Codex with support for local hooks. Run these commands from the repository root.
